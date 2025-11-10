@@ -7,7 +7,7 @@ import {
   StyleSheet,
   Alert,
   KeyboardAvoidingView,
-  Platform
+  Platform,
 } from 'react-native';
 import { colors } from '../styles/colors';
 
@@ -15,7 +15,7 @@ const LoginScreen = ({ navigation }) => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
 
-  const validateEmail = (email) => {
+  const validateEmail = email => {
     const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     return regex.test(email);
   };
@@ -35,7 +35,7 @@ const LoginScreen = ({ navigation }) => {
   };
 
   return (
-    <KeyboardAvoidingView 
+    <KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       style={styles.container}
     >
@@ -50,6 +50,7 @@ const LoginScreen = ({ navigation }) => {
           onChangeText={setEmail}
           keyboardType="email-address"
           autoCapitalize="none"
+          placeholderTextColor={colors.gray}
         />
 
         <TextInput
@@ -58,6 +59,7 @@ const LoginScreen = ({ navigation }) => {
           value={password}
           onChangeText={setPassword}
           secureTextEntry
+          placeholderTextColor={colors.gray}
         />
 
         <TouchableOpacity style={styles.button} onPress={handleLogin}>
@@ -92,6 +94,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   input: {
+    color: colors.text,
     height: 50,
     borderWidth: 1,
     borderColor: colors.border,

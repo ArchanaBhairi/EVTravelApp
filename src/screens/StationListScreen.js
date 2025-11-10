@@ -6,10 +6,12 @@ import {
   TextInput,
   StyleSheet,
   TouchableOpacity,
+  StatusBar,
 } from 'react-native';
 import { mockStations } from '../utils/mockData';
 import StationCard from '../components/StationCard';
 import { colors } from '../styles/colors';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 const StationListScreen = ({ navigation }) => {
   const [searchQuery, setSearchQuery] = useState('');
@@ -22,7 +24,8 @@ const StationListScreen = ({ navigation }) => {
   );
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container}>
+      <StatusBar barStyle="dark-content" backgroundColor={colors.background} />
       <View style={styles.header}>
         <Text style={styles.title}>Charging Stations</Text>
         <TouchableOpacity
@@ -38,6 +41,7 @@ const StationListScreen = ({ navigation }) => {
         placeholder="Search by name or city..."
         value={searchQuery}
         onChangeText={setSearchQuery}
+        placeholderTextColor={colors.gray}
       />
 
       <FlatList
@@ -49,7 +53,7 @@ const StationListScreen = ({ navigation }) => {
           <Text style={styles.emptyText}>No stations found</Text>
         }
       />
-    </View>
+    </SafeAreaView>
   );
 };
 
@@ -92,6 +96,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
     fontSize: 16,
+    color: colors.text,
   },
   listContent: {
     paddingBottom: 20,

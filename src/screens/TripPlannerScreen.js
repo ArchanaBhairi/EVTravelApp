@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import { mockStations, vehicleTypes } from '../utils/mockData';
 import { colors } from '../styles/colors';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 const TripPlannerScreen = () => {
   const [fromLocation, setFromLocation] = useState('');
@@ -69,197 +70,201 @@ const TripPlannerScreen = () => {
   };
 
   return (
-    <ScrollView
-      style={styles.container}
-      contentContainerStyle={styles.contentContainer}
-      showsVerticalScrollIndicator={false}
-    >
-      <View style={styles.formCard}>
-        <Text style={styles.title}>Plan Your EV Trip</Text>
-        <Text style={styles.subtitle}>Enter your trip details below</Text>
+      <ScrollView
+        style={styles.container}
+        contentContainerStyle={styles.contentContainer}
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={styles.formCard}>
+          <Text style={styles.title}>Plan Your EV Trip</Text>
+          <Text style={styles.subtitle}>Enter your trip details below</Text>
 
-        <View style={styles.inputGroup}>
-          <Text style={styles.label}>Starting Point</Text>
-          <TextInput
-            style={styles.input}
-            placeholder="e.g., Bangalore"
-            value={fromLocation}
-            onChangeText={setFromLocation}
-            placeholderTextColor={colors.gray}
-          />
-        </View>
+          <View style={styles.inputGroup}>
+            <Text style={styles.label}>Starting Point</Text>
+            <TextInput
+              style={styles.input}
+              placeholder="e.g., Bangalore"
+              value={fromLocation}
+              onChangeText={setFromLocation}
+              placeholderTextColor={colors.gray}
+            />
+          </View>
 
-        <View style={styles.inputGroup}>
-          <Text style={styles.label}>Destination</Text>
-          <TextInput
-            style={styles.input}
-            placeholder="e.g., Mumbai"
-            value={toLocation}
-            onChangeText={setToLocation}
-            placeholderTextColor={colors.gray}
-          />
-        </View>
+          <View style={styles.inputGroup}>
+            <Text style={styles.label}>Destination</Text>
+            <TextInput
+              style={styles.input}
+              placeholder="e.g., Mumbai"
+              value={toLocation}
+              onChangeText={setToLocation}
+              placeholderTextColor={colors.gray}
+            />
+          </View>
 
-        <View style={styles.inputGroup}>
-          <Text style={styles.label}>Select Your Vehicle</Text>
-          <TouchableOpacity
-            style={styles.dropdownButton}
-            onPress={() => setShowVehicleDropdown(true)}
-            activeOpacity={0.7}
-          >
-            <Text
-              style={[
-                styles.dropdownButtonText,
-                !selectedVehicle && styles.placeholderText,
-              ]}
+          <View style={styles.inputGroup}>
+            <Text style={styles.label}>Select Your Vehicle</Text>
+            <TouchableOpacity
+              style={styles.dropdownButton}
+              onPress={() => setShowVehicleDropdown(true)}
+              activeOpacity={0.7}
             >
-              {selectedVehicle || 'Select vehicle type'}
+              <Text
+                style={[
+                  styles.dropdownButtonText,
+                  !selectedVehicle && styles.placeholderText,
+                ]}
+              >
+                {selectedVehicle || 'Select vehicle type'}
+              </Text>
+            </TouchableOpacity>
+          </View>
+
+          <TouchableOpacity
+            style={[
+              styles.calculateButton,
+              isCalculating && styles.buttonDisabled,
+            ]}
+            onPress={calculateTrip}
+            disabled={isCalculating}
+            activeOpacity={0.8}
+          >
+            <Text style={styles.calculateButtonText}>
+              {isCalculating ? 'Calculating...' : 'Calculate Trip'}
             </Text>
           </TouchableOpacity>
         </View>
 
-        <TouchableOpacity
-          style={[
-            styles.calculateButton,
-            isCalculating && styles.buttonDisabled,
-          ]}
-          onPress={calculateTrip}
-          disabled={isCalculating}
-          activeOpacity={0.8}
-        >
-          <Text style={styles.calculateButtonText}>
-            {isCalculating ? 'Calculating...' : 'Calculate Trip'}
-          </Text>
-        </TouchableOpacity>
-      </View>
-
-      {tripResult && (
-        <View style={styles.resultsContainer}>
-          <TouchableOpacity
-            style={styles.dropdownHeader}
-            onPress={toggleResults}
-            activeOpacity={0.8}
-          >
-            <View style={styles.headerLeft}>
-              <Text style={styles.dropdownTitle}>Trip Summary</Text>
-              <Text style={styles.dropdownSubtitle}>
-                {tripResult.distance} km {tripResult.stops} stops
-              </Text>
-            </View>
-          </TouchableOpacity>
-
-          {isExpanded && (
-            <View style={styles.expandedContent}>
-              <View style={styles.statsRow}>
-                <View style={styles.statBox}>
-                  <Text style={styles.statValue}>{tripResult.distance}</Text>
-                  <Text style={styles.statLabel}>Total KM</Text>
-                </View>
-
-                <View style={styles.statDivider} />
-
-                <View style={styles.statBox}>
-                  <Text style={styles.statValue}>{tripResult.stops}</Text>
-                  <Text style={styles.statLabel}>Charging Stops</Text>
-                </View>
-              </View>
-
-              <View style={styles.routeBox}>
-                <Text style={styles.routeText}>
-                  {fromLocation} → {toLocation}
-                </Text>
-                <Text style={styles.vehicleText2}>
-                  Vehicle: {selectedVehicle}
+        {tripResult && (
+          <View style={styles.resultsContainer}>
+            <TouchableOpacity
+              style={styles.dropdownHeader}
+              onPress={toggleResults}
+              activeOpacity={0.8}
+            >
+              <View style={styles.headerLeft}>
+                <Text style={styles.dropdownTitle}>Trip Summary</Text>
+                <Text style={styles.dropdownSubtitle}>
+                  {tripResult.distance} km {tripResult.stops} stops
                 </Text>
               </View>
+            </TouchableOpacity>
 
-              <View style={styles.stationsSection}>
-                <Text style={styles.sectionTitle}>
-                  Charging Stations ({tripResult.stations.length})
-                </Text>
-
-                {tripResult.stations.map((station, index) => (
-                  <View key={station.id} style={styles.stationItem}>
-                    <View style={styles.stopBadge}>
-                      <Text style={styles.stopBadgeText}>{index + 1}</Text>
-                    </View>
-                    <View style={styles.stationDetails}>
-                      <Text style={styles.stationName}>{station.name}</Text>
-                      <Text style={styles.stationAddress}>
-                        {station.address}, {station.city}
-                      </Text>
-                    </View>
-                    <View style={styles.distanceBox}>
-                      <Text style={styles.distanceValue}>
-                        {station.distance}
-                      </Text>
-                      <Text style={styles.distanceUnit}>km</Text>
-                    </View>
+            {isExpanded && (
+              <View style={styles.expandedContent}>
+                <View style={styles.statsRow}>
+                  <View style={styles.statBox}>
+                    <Text style={styles.statValue}>{tripResult.distance}</Text>
+                    <Text style={styles.statLabel}>Total KM</Text>
                   </View>
-                ))}
-              </View>
 
-              <View style={styles.actionButtons}>
-                <TouchableOpacity
-                  style={styles.newTripButton}
-                  onPress={resetForm}
-                >
-                  <Text style={styles.newTripButtonText}>Plan New Trip</Text>
+                  <View style={styles.statDivider} />
+
+                  <View style={styles.statBox}>
+                    <Text style={styles.statValue}>{tripResult.stops}</Text>
+                    <Text style={styles.statLabel}>Charging Stops</Text>
+                  </View>
+                </View>
+
+                <View style={styles.routeBox}>
+                  <Text style={styles.routeText}>
+                    {fromLocation} → {toLocation}
+                  </Text>
+                  <Text style={styles.vehicleText2}>
+                    Vehicle: {selectedVehicle}
+                  </Text>
+                </View>
+
+                <View style={styles.stationsSection}>
+                  <Text style={styles.sectionTitle}>
+                    Charging Stations ({tripResult.stations.length})
+                  </Text>
+
+                  {tripResult.stations.map((station, index) => (
+                    <View key={station.id} style={styles.stationItem}>
+                      <View style={styles.stopBadge}>
+                        <Text style={styles.stopBadgeText}>{index + 1}</Text>
+                      </View>
+                      <View style={styles.stationDetails}>
+                        <Text style={styles.stationName}>{station.name}</Text>
+                        <Text style={styles.stationAddress}>
+                          {station.address}, {station.city}
+                        </Text>
+                      </View>
+                      <View style={styles.distanceBox}>
+                        <Text style={styles.distanceValue}>
+                          {station.distance}
+                        </Text>
+                        <Text style={styles.distanceUnit}>km</Text>
+                      </View>
+                    </View>
+                  ))}
+                </View>
+
+                <View style={styles.actionButtons}>
+                  <TouchableOpacity
+                    style={styles.newTripButton}
+                    onPress={resetForm}
+                  >
+                    <Text style={styles.newTripButtonText}>Plan New Trip</Text>
+                  </TouchableOpacity>
+                </View>
+              </View>
+            )}
+          </View>
+        )}
+
+        <Modal
+          visible={showVehicleDropdown}
+          transparent={true}
+          animationType="fade"
+          onRequestClose={() => setShowVehicleDropdown(false)}
+        >
+          <TouchableOpacity
+            style={styles.modalOverlay}
+            activeOpacity={1}
+            onPress={() => setShowVehicleDropdown(false)}
+          >
+            <View style={styles.dropdownModal}>
+              <View style={styles.dropdownHeader2}>
+                <Text style={styles.dropdownTitle2}>Select Vehicle Type</Text>
+                <TouchableOpacity onPress={() => setShowVehicleDropdown(false)}>
+                  <Text style={styles.closeButton}>✕</Text>
                 </TouchableOpacity>
               </View>
-            </View>
-          )}
-        </View>
-      )}
 
-      <Modal
-        visible={showVehicleDropdown}
-        transparent={true}
-        animationType="fade"
-        onRequestClose={() => setShowVehicleDropdown(false)}
-      >
-        <TouchableOpacity
-          style={styles.modalOverlay}
-          activeOpacity={1}
-          onPress={() => setShowVehicleDropdown(false)}
-        >
-          <View style={styles.dropdownModal}>
-            <View style={styles.dropdownHeader2}>
-              <Text style={styles.dropdownTitle2}>Select Vehicle Type</Text>
-              <TouchableOpacity onPress={() => setShowVehicleDropdown(false)}>
-                <Text style={styles.closeButton}>✕</Text>
-              </TouchableOpacity>
-            </View>
-
-            {vehicleTypes.map(vehicle => (
-              <TouchableOpacity
-                key={vehicle}
-                style={[
-                  styles.dropdownOption,
-                  selectedVehicle === vehicle && styles.dropdownOptionSelected,
-                  {
-                    borderBottomWidth:
-                      vehicle === vehicleTypes[vehicleTypes.length - 1] ? 0 : 1,
-                  },
-                ]}
-                onPress={() => selectVehicle(vehicle)}
-                activeOpacity={0.7}
-              >
-                <Text
+              {vehicleTypes.map(vehicle => (
+                <TouchableOpacity
+                  key={vehicle}
                   style={[
-                    styles.dropdownOptionText,
+                    styles.dropdownOption,
                     selectedVehicle === vehicle &&
-                      styles.dropdownOptionTextSelected,
+                      styles.dropdownOptionSelected,
+                    {
+                      borderBottomWidth:
+                        vehicle === vehicleTypes[vehicleTypes.length - 1]
+                          ? 0
+                          : 1,
+                    },
                   ]}
+                  onPress={() => selectVehicle(vehicle)}
+                  activeOpacity={0.7}
                 >
-                  {vehicle}
-                </Text>
-              </TouchableOpacity>
-            ))}
-          </View>
-        </TouchableOpacity>
-      </Modal>
-    </ScrollView>
+                  <Text
+                    style={[
+                      styles.dropdownOptionText,
+                      selectedVehicle === vehicle &&
+                        styles.dropdownOptionTextSelected,
+                    ]}
+                  >
+                    {vehicle}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+          </TouchableOpacity>
+        </Modal>
+      </ScrollView>
+    
   );
 };
 
