@@ -10,6 +10,7 @@ import {
   Platform,
 } from 'react-native';
 import { colors } from '../styles/colors';
+import { mockEmail, mockPassword } from '../utils/mockData';
 
 const LoginScreen = ({ navigation }) => {
   const [email, setEmail] = useState('');
@@ -31,7 +32,11 @@ const LoginScreen = ({ navigation }) => {
       return;
     }
 
-    navigation.replace('StationList');
+    if (email === mockEmail && password === mockPassword) {
+      navigation.replace('StationList');
+    } else {
+      Alert.alert('Error', 'Invalid Credentials');
+    }
   };
 
   return (

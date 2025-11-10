@@ -42,11 +42,9 @@ export const mockStations = [
     city: 'Bangalore',
     distance: 3.2,
     lat: 12.9782,
-    lng: 77.6400,
+    lng: 77.64,
   },
 ];
-
-
 
 export const vehicleTypes = [
   'Tesla Model 3',
@@ -54,3 +52,6 @@ export const vehicleTypes = [
   'MG ZS EV',
   'Hyundai Kona',
 ];
+
+export const mockEmail = 'travel@gmail.com';
+export const mockPassword = 'Travel@123';
